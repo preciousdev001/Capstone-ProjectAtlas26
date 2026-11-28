@@ -28,7 +28,7 @@ const validText = (s) => typeof s === "string" && s.trim().length > 0;
 // rev and reviewer info - join users to prevent img storage
 const SELECT_REVIEW = `SELECT r.rev_id, r.loc_id, r.rev_title, r.rev_desc, r.rev_rating, r.rev_imgs, r.created_at, u.user_id, u.user_name, u.user_prof_img
     FROM reviews r
-    JOIN users u ON u.user_id = r.use_id`;
+    JOIN users u ON u.user_id = r.user_id`;
 
 // GET /loc/:locId/rev - public/guest
 router.get("/locations/:locationId/reviews", async (req, res) => {
@@ -103,7 +103,7 @@ router.post("/locations/:locationId/reviews", requireAuth, async (req, res) => {
     // search user's recent rev of loc
     const recent = await pool.query(
       `SELECT 1 FROM reviews
-        WHERE use_id = $1 AND loc_id = $2 AND created_at > now() - $3::interval
+        WHERE user_id = $1 AND loc_id = $2 AND created_at > now() - $3::interval
         LIMIT 1`,
       [req.user.user_id, req.params.locationId, REVIEW_COOLDOWN],
     );
@@ -141,8 +141,12 @@ router.patch("/reviews/:id", requireAuth, async (req, res) => {
 
   // title and desc required
   for (const col of ["rev_title", "rev_desc"]) {
-    if (body[col] !== undefined && !validateText(body[col])) {
-      return res.status(400).json({ error: `${col} cannot be empty` });
+    if (body[col] !== undefined) {
+      // validate text
+      if (!validText(body[col])) {
+        return res.status(400).json({ error: `${col} cannot be empty` });
+      }
+      body[col] = body[col].trim();
     }
   }
   // rating bet 0-5
@@ -151,13 +155,21 @@ router.patch("/reviews/:id", requireAuth, async (req, res) => {
       .status(400)
       .json({ error: "rev_rating must be a number from 0 to 5" });
   }
+  //   imgs string or null
+  if (
+    body.rev_imgs !== undefined &&
+    body.rev_imgs !== null &&
+    typeof body.rev_imgs !== "string"
+  ) {
+    return res.status(400).json({ error: "rev_imgs must be a string" });
+  }
 
   // SET parts for allowed fields
   const { sets, params } = buildUpdate(body, EDITABLE);
 
   // guard check
   if (!sets.length)
-    return res.status(400).json({ error: " No valid fields to update" });
+    return res.status(400).json({ error: "No valid fields to update" });
 
   try {
     // check if missing or owner
@@ -168,7 +180,7 @@ router.patch("/reviews/:id", requireAuth, async (req, res) => {
     const { rows } = await pool.query(
       `
             UPDATE reviews SET ${sets.join(", ")}
-            WHERE rev_id = $${params.length + 1} AND use_id = $${params.length + 2}
+            WHERE rev_id = $${params.length + 1} AND user_id = $${params.length + 2}
             RETURNING rev_id, loc_id, user_id, rev_title, rev_desc, rev_rating, rev_imgs, created_at`,
       [...params, req.params.id, req.user.user_id],
     );
