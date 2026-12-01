@@ -51,7 +51,7 @@ router.get("/", async (req, res) => {
   // pagination
   const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
   // rows skip, no neg.
-  const offset = Math.max(parseInt(req.quert.offset, 10) || 0, 0);
+  const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
 
   try {
     // empty q - matches all, case-sensitive search
@@ -71,7 +71,7 @@ router.get("/", async (req, res) => {
 // GET /lists/:id - public
 router.get("/:id", async (req, res) => {
   try {
-    const list = await pool.query("SELECT * FROM lists WHERE list_id - $1", [
+    const list = await pool.query("SELECT * FROM lists WHERE list_id = $1", [
       req.params.id,
     ]);
     // guard check
@@ -97,8 +97,11 @@ router.get("/:id", async (req, res) => {
 router.patch("/:id", requireAuth, async (req, res) => {
   const body = req.body ?? {};
   // name required
-  if (body.list_name !== undefined && !validText(body.list_name)) {
-    return res.status(400).json({ error: "list_name cannot be empty" });
+  if (body.list_name !== undefined) {
+    if (!validText(body.list_name)) {
+      return res.status(400).json({ error: "list_name cannot be empty" });
+    }
+    body.list_name = body.list_name.trim();
   }
 
   // SET pieces for avail fields
@@ -118,7 +121,7 @@ router.patch("/:id", requireAuth, async (req, res) => {
       `UPDATE lists SET ${sets.join(", ")}
         WHERE list_id = $${params.length + 1} AND user_id = $${params.length + 2}
         RETURNING *`,
-      [...params, req.params.id, req.use.user_id],
+      [...params, req.params.id, req.user.user_id],
     );
     res.json(rows[0]);
   } catch (err) {
