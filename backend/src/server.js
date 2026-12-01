@@ -29,6 +29,8 @@ app.get("/health", async (req, res) => {
 
 app.use("/users", require("./routes/users"));
 app.use("/locations", require("./routes/locations"));
+app.use("/lists", require("./routes/lists"));
+app.use("/", require("./routes/reviews"));
 
 // temp route to test auth - del later
 app.get("/me", requireAuth, (res, req) => res.json(req.user));
