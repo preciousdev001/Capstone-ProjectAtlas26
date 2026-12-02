@@ -7,7 +7,7 @@ function buildUpdate(body, allowed) {
   for (const col of allowed) {
     if (body[col] === undefined) continue;
     params.push(body[col]);
-    sets.push(`${col} = ${params.length}`);
+    sets.push(`${col} = $${params.length}`);
   }
   return { sets, params };
 }
