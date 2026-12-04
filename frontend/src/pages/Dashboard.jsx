@@ -4,6 +4,8 @@ import { Loading } from "../components/Status";
 export default function Dashboard() {
   const { userId } = useAuth();
 
+  //   need to add /me or userid get route here
+
   if (!userId) return <Landing />;
   return (
     <div>
