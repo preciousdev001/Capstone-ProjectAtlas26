@@ -5,6 +5,6 @@ export function Loading({ text = "Loading..." }) {
 
 // error msg
 export function ErrorMessage({ message }) {
-  if (!messaage) return null;
+  if (!message) return null;
   return <p role="alert">{message}</p>;
 }

@@ -10,5 +10,14 @@ export function useFetch(path, { auth = false } = {}) {
     let cancelled = false;
     setLoading(true);
     setError("");
-  });
+    apiFetch(path, { auth })
+      .then((d) => !cancelled && setData(d))
+      .catch((e) => !cancelled && setError(e.message))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [path, auth]);
+
+  return { data, loading, error };
 }

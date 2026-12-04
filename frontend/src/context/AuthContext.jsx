@@ -7,7 +7,7 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [userId, setUserId] = useState(null);
 
-  //   when token exits - auth to verify token
+  //   when token exists - auth to verify token
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
@@ -27,6 +27,7 @@ export function AuthProvider({ children }) {
       setUserId(null);
     };
     window.addEventListener("auth:expired", onExpired);
+    return () => window.removeEventListener("auth:expired", onExpired);
   }, []);
 
   //   POST /users/login, then store token
