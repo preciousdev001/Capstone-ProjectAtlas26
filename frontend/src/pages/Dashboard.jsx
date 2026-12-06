@@ -6,7 +6,7 @@ export default function Dashboard() {
 
   //   need to add /me or userid get route here
 
-  if (!userId) return <Landing />;
+  if (!userId) return <Loading />;
   return (
     <div>
       <h1>Dashboard</h1>
