@@ -19,6 +19,7 @@ export default function Navbar() {
         <>
           <Link to="/dashboard">Dashboard</Link>
           <button type="button" onClick={handleLogout}>
+            <Link to="/profile">Profile</Link>
             Log Out
           </button>
         </>
