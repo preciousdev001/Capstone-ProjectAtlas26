@@ -265,7 +265,7 @@ router.patch("/:id", requireAuth, async (req, res) => {
 
         if (!ok)
           return res
-            .status(401)
+            .status(403)
             .json({ error: "Current password is incorrect" });
         add("user_password", await bcrypt.hash(body.password, 10));
       }
@@ -322,7 +322,7 @@ router.delete("/:id", requireAuth, async (req, res) => {
     const ok = await bcrypt.compare(password, found.rows[0].user_password);
 
     // guard check
-    if (!ok) return res.status(401).json({ error: "Password is incorrect" });
+    if (!ok) return res.status(403).json({ error: "Password is incorrect" });
     // cascades delete lists and reviews, and created by = null
     await pool.query("DELETE FROM users WHERE user_id = $1", [
       req.user.user_id,
