@@ -13,10 +13,12 @@ export default function Navbar() {
   return (
     <nav>
       <Link to="/">Project Atlas</Link>
-
+      {/* search is public */}
+      <Link to="/places">Search</Link>
       {/* logged in = dash and logout, logged out = login and reg */}
       {isAuthed ? (
         <>
+          <Link to="/places/new">Add place</Link>
           <Link to="/dashboard">Dashboard</Link>
           <button type="button" onClick={handleLogout}>
             <Link to="/profile">Profile</Link>
