@@ -40,27 +40,36 @@ router.post("/", requireAuth, async (req, res) => {
     );
     res.status(201).json(rows[0]);
   } catch (err) {
+    // duplicate list name for this user
+    if (err.code === "23505") {
+      return res
+        .status(409)
+        .json({ error: "You already have a list with that name" });
+    }
     return serverError(res, err);
   }
 });
 
 // GET /lists?q= - public
 router.get("/", async (req, res) => {
-  // plain string for search
   const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
-  // pagination
-  const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
-  // rows skip, no neg.
-  const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+  // optional owner filter
+  const owner = typeof req.query.user_id === "string" ? req.query.user_id : "";
+  // bad id - Postgres rejects
+  if (owner && !UUID_RE.test(owner)) {
+    return res.status(400).json({ error: "user_id must be a valid id" });
+  }
 
+  const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
+  const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
   try {
-    // empty q - matches all, case-sensitive search
+    // $2 null if no owner filter
     const { rows } = await pool.query(
       `SELECT * FROM lists
-            WHERE list_name ILIKE $1
-            ORDER BY list_name
-            LIMIT $2 OFFSET $3`,
-      [`%${q}%`, limit, offset],
+       WHERE list_name ILIKE $1 AND ($2::uuid IS NULL OR user_id = $2::uuid)
+       ORDER BY list_name
+       LIMIT $3 OFFSET $4`,
+      [`%${q}%`, owner || null, limit, offset],
     );
     res.json(rows);
   } catch (err) {
@@ -125,6 +134,11 @@ router.patch("/:id", requireAuth, async (req, res) => {
     );
     res.json(rows[0]);
   } catch (err) {
+    if (err.code === "23505") {
+      return res
+        .status(409)
+        .json({ error: "You already have a list with that name" });
+    }
     return serverError(res, err);
   }
 });
@@ -177,10 +191,14 @@ router.post("/:id/locations", requireAuth, async (req, res) => {
     res.status(201).json(rows[0]);
   } catch (err) {
     // err if loc is in list already or in taken position
+    // say which rule was broken
     if (err.code === "23505") {
-      return res
-        .status(409)
-        .json({ error: "Location already in list or position taken" });
+      return res.status(409).json({
+        error:
+          loc_id_order === null
+            ? "This place is already in the list"
+            : "Place already in list or position taken",
+      });
     }
     // loc doesnt exist
     if (err.code === "23503") {

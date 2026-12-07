@@ -80,3 +80,5 @@ CREATE TABLE reviews (
 );
 
 CREATE INDEX idx_location_tags_tag_id ON location_tags(tag_id);
+-- one list name per user, ignoring case
+CREATE UNIQUE INDEX idx_lists_user_name ON lists (user_id, lower(list_name));
