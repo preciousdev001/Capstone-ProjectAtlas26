@@ -172,15 +172,13 @@ router.get("/:id", optionalAuth, async (req, res) => {
 
 // PATCH /users/:id - update own profile
 router.patch("/:id", requireAuth, async (req, res) => {
-  // make sure its own acct
   if (req.user.user_id !== req.params.id) {
     return res
       .status(403)
       .json({ error: "You can only edit your own account" });
   }
-  // body undefined
-  const body = req.body ?? {};
 
+  const body = req.body ?? {};
   const sets = [];
   const params = [];
 
@@ -189,7 +187,6 @@ router.patch("/:id", requireAuth, async (req, res) => {
     sets.push(`${col} = $${params.length}`);
   };
 
-  //   guard check for username
   if (body.user_name !== undefined) {
     if (
       typeof body.user_name !== "string" ||
@@ -202,18 +199,18 @@ router.patch("/:id", requireAuth, async (req, res) => {
     }
     add("user_name", body.user_name.trim());
   }
-  // email: same normalization and format check as register - efficiency fix later
+
   if (body.user_email !== undefined) {
     const email =
       typeof body.user_email === "string"
         ? body.user_email.trim().toLowerCase()
         : "";
-    if (!EMAIL_RE.test(email))
+    if (!EMAIL_RE.test(email)) {
       return res.status(400).json({ error: "Invalid email address" });
+    }
     add("user_email", email);
   }
 
-  //   bus = boolean
   if (body.user_is_business !== undefined) {
     if (typeof body.user_is_business !== "boolean") {
       return res
@@ -222,7 +219,7 @@ router.patch("/:id", requireAuth, async (req, res) => {
     }
     add("user_is_business", body.user_is_business);
   }
-  //   guard check for prof img
+
   if (body.user_prof_img !== undefined) {
     if (body.user_prof_img !== null && typeof body.user_prof_img !== "string") {
       return res
@@ -231,63 +228,65 @@ router.patch("/:id", requireAuth, async (req, res) => {
     }
     add("user_prof_img", body.user_prof_img);
   }
-  //   pass change = new and old pass needed - new
+
   const changingPassword = body.password !== undefined;
   if (changingPassword) {
-    // guard checks and requirements
     if (typeof body.password !== "string" || body.password.length < 8) {
       return res
         .status(400)
         .json({ error: "Password must be at least 8 characters" });
     }
-    if (typeof body.current_password !== "string") {
+    // FIXED [2026-12-08] in password validation: reject empty-string current_password with 400
+    if (!body.current_password || typeof body.current_password !== "string") {
       return res.status(400).json({
         error: "current_password is required to change your password",
       });
     }
-    if (!sets.length && !changingPassword) {
-      return res.status(400).json({ error: "No valid fields to update" });
-    }
-    try {
-      if (changingPassword) {
-        const found = await pool.query(
-          "SELECT user_password FROM users WHERE user_id = $1",
-          [req.user.user_id],
-        );
-        // token for a deleted user - edge case
-        if (!found.rows[0])
-          return res.status(404).json({ error: "User not found" });
+  }
 
-        const ok = await bcrypt.compare(
-          body.current_password,
-          found.rows[0].user_password,
-        );
+  // FIXED [2026-12-08] before DB query: moved empty-payload check out of if (changingPassword) so {} returns 400 immediately
+  if (!sets.length && !changingPassword) {
+    return res.status(400).json({ error: "No valid fields to update" });
+  }
 
-        if (!ok)
-          return res
-            .status(403)
-            .json({ error: "Current password is incorrect" });
-        add("user_password", await bcrypt.hash(body.password, 10));
-      }
-      const { rows } = await pool.query(
-        `UPDATE users SET ${sets.join(", ")} WHERE user_id = $${params.length + 1}
-       RETURNING user_id, user_name, user_email, user_is_business, user_prof_img`,
-        [...params, req.user.user_id],
+  try {
+    if (changingPassword) {
+      const found = await pool.query(
+        "SELECT user_password FROM users WHERE user_id = $1",
+        [req.user.user_id],
       );
-
-      //   guard checks
-      if (!rows[0]) return res.status(404).json({ error: "User not found" });
-
-      res.json(rows[0]);
-    } catch (err) {
-      // UNIQUE error: username or email taken
-      if (err.code === "23505") {
-        return res
-          .status(409)
-          .json({ error: "Username or email already taken" });
+      if (!found.rows[0]) {
+        return res.status(404).json({ error: "User not found" });
       }
-      return serverError(res, err);
+
+      const ok = await bcrypt.compare(
+        body.current_password,
+        found.rows[0].user_password,
+      );
+      if (!ok) {
+        return res.status(403).json({ error: "Current password is incorrect" });
+      }
+
+      add("user_password", await bcrypt.hash(body.password, 10));
     }
+
+    // FIXED [2026-12-08] at top level of try block: moved UPDATE and response out of if (changingPassword) so non-password PATCH requests complete and do not hang
+    const { rows } = await pool.query(
+      `UPDATE users SET ${sets.join(", ")} WHERE user_id = $${params.length + 1}
+       RETURNING user_id, user_name, user_email, user_is_business, user_prof_img`,
+      [...params, req.user.user_id],
+    );
+
+    if (!rows[0]) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.json(rows[0]);
+  } catch (err) {
+    if (err.code === "23505") {
+      return res.status(409).json({ error: "Username or email already taken" });
+    }
+    return serverError(res, err);
   }
 });
 

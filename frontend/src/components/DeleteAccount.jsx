@@ -26,9 +26,8 @@ export default function DeleteAccount({ userId }) {
         auth: true,
         body: { password },
       });
-
-      logout();
       navigate("/");
+      logout();
     } catch (err) {
       setError(err.message);
       setLoading(false);

@@ -20,7 +20,7 @@ CREATE TABLE locations (
     loc_permissions      TEXT,
     loc_imgs             TEXT,
     loc_owner_type       TEXT,
-    created_by           UUID NOT NULL REFERENCES users(user_id) ON DELETE SET NULL
+    created_by           UUID REFERENCES users(user_id) ON DELETE SET NULL
 );
 
 CREATE TABLE location_hours (
