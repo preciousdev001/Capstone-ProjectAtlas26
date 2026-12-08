@@ -1,0 +1,150 @@
+:root {
+  /* shared colors, so you change them in one place */
+  --bg: #f5f0e6; /* sand page background */
+  --card: #fffaf1; /* cream boxes */
+  --text: #3e3226; /* dark brown text */
+  --primary: #6b705c; /* olive for navbar and buttons */
+  --accent: #a0522d; /* terracotta for links and hover */
+  --border: #d6c7ae; /* tan outlines */
+} /* end colors */
+
+* {
+  /* every element */
+  box-sizing: border-box; /* padding stays inside the width */
+} /* end reset */
+
+body {
+  /* whole page */
+  margin: 0; /* remove the default edge gap */
+  background: var(--bg); /* sand background */
+  color: var(--text); /* brown text */
+  font-family: system-ui, sans-serif; /* the device's own font */
+  line-height: 1.5; /* easier reading */
+} /* end body */
+
+#root > :not(nav) {
+  /* page content, not the navbar */
+  max-width: 800px; /* keeps lines readable */
+  margin: 0 auto; /* centers the content */
+  padding: 1rem; /* breathing room on phones */
+} /* end content */
+
+nav {
+  /* top navigation */
+  display: flex; /* items in a row */
+  flex-wrap: wrap; /* wrap on small screens */
+  align-items: center; /* line items up */
+  gap: 1rem; /* space between items */
+  padding: 0.75rem 1rem; /* inner space */
+  background: var(--primary); /* olive bar */
+} /* end nav */
+
+nav a {
+  /* navbar links */
+  color: var(--card); /* cream on olive for contrast */
+  text-decoration: none; /* no underline */
+} /* end nav links */
+
+nav ul {
+  /* navbar list, if you use one */
+  display: flex; /* items in a row */
+  gap: 1rem; /* space between items */
+  margin: 0; /* no outer space */
+  padding: 0; /* no indent */
+  list-style: none; /* no bullets */
+} /* end nav list */
+
+h1,
+h2,
+h3 {
+  /* headings */
+  line-height: 1.2; /* tighter than body text */
+} /* end headings */
+
+a {
+  /* links */
+  color: var(--accent); /* terracotta */
+} /* end links */
+
+form {
+  /* every form */
+  display: flex; /* enables stacking */
+  flex-direction: column; /* one field per row */
+  gap: 0.75rem; /* space between fields */
+  margin: 1rem 0; /* space around the form */
+  padding: 1rem; /* inner space */
+  background: var(--card); /* cream box */
+  border: 1px solid var(--border); /* tan outline */
+  border-radius: 8px; /* soft corners */
+} /* end form */
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  /* text-like fields */
+  display: block; /* own line */
+  width: 100%; /* fill the form */
+  padding: 0.5rem; /* easier to tap */
+  font: inherit; /* match page font */
+  color: var(--text); /* brown text */
+  background: white; /* fields stand out */
+  border: 1px solid var(--border); /* tan outline */
+  border-radius: 6px; /* soft corners */
+} /* end fields */
+
+button {
+  /* every button */
+  align-self: flex-start; /* don't stretch inside forms */
+  padding: 0.5rem 1rem; /* comfortable size */
+  font: inherit; /* match page font */
+  color: var(--card); /* cream text */
+  background: var(--primary); /* olive */
+  border: none; /* no default border */
+  border-radius: 6px; /* soft corners */
+  cursor: pointer; /* shows it's clickable */
+} /* end button */
+
+button:hover {
+  /* mouse over */
+  background: var(--accent); /* terracotta feedback */
+} /* end hover */
+
+button:disabled {
+  /* unusable buttons */
+  opacity: 0.6; /* looks faded */
+  cursor: not-allowed; /* shows it's blocked */
+} /* end disabled */
+
+nav button {
+  /* buttons on the olive bar */
+  background: var(--accent); /* stands out from the bar */
+} /* end nav button */
+
+:focus-visible {
+  /* keyboard focus */
+  outline: 3px solid var(--accent); /* visible for accessibility */
+  outline-offset: 2px; /* gap around element */
+} /* end focus */
+
+main li,
+#root > div li:not(nav li) {
+  /* places, reviews, lists */
+  margin-bottom: 0.75rem; /* space between cards */
+  padding: 0.75rem 1rem; /* inner space */
+  background: var(--card); /* cream card */
+  border: 1px solid var(--border); /* tan outline */
+  border-radius: 8px; /* soft corners */
+  list-style: none; /* no bullets */
+} /* end cards */
+
+ul:not(nav ul) {
+  /* content lists */
+  padding-left: 0; /* align cards with text */
+} /* end lists */
+
+img:not(.leaflet-container img) {
+  /* photos, but not map tiles */
+  max-width: 100%; /* never overflow the screen */
+  height: auto; /* keep proportions */
+  border-radius: 8px; /* soft corners */
+} /* end images */

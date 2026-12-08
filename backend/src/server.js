@@ -13,7 +13,8 @@ if (!process.env.JWT_SECRET || !process.env.DATABASE_URL) {
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-app.use(cors());
+const origin = process.env.FRONTEND_URL || "http://localhost:5173"; // allowed frontend
+app.use(cors({ origin })); // only that site can call the API
 app.use(express.json());
 
 //health check
