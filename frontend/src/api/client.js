@@ -25,7 +25,7 @@ export async function apiFetch(
   //   expired or invalid
   if (res.status === 401 && auth) {
     localStorage.removeItem(TOKEN_KEY);
-    window.dispatchEvent(newEvent("auth:expired"));
+    window.dispatchEvent(new Event("auth:expired"));
   }
 
   if (!res.ok) throw new Error(data?.error || `Request failed(${res.status})`);

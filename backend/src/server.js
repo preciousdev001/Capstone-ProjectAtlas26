@@ -33,7 +33,7 @@ app.use("/lists", require("./routes/lists"));
 app.use("/", require("./routes/reviews"));
 
 // temp route to test auth - del later
-app.get("/me", requireAuth, (res, req) => res.json(req.user));
+app.get("/me", requireAuth, (req, res) => res.json(req.user));
 
 async function startServer() {
   try {

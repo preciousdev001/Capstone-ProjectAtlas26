@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { apiFetch } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 import { useFetch } from "../hooks/useFetch";

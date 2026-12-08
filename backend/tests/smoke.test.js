@@ -72,6 +72,7 @@ describe("health and auth", () => {
     expect((await request(app).get("/me").set(auth("garbage"))).status).toBe(
       401,
     );
+
     // real token
     const ok = await request(app).get("/me").set(auth(a.token));
     expect(ok.status).toBe(200);
