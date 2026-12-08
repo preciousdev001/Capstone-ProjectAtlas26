@@ -18,7 +18,9 @@ export default function Dashboard() {
         <li>
           <Link to="/places/new">Create a Place</Link>
         </li>
-        <li>My Lists (coming soon)</li>
+        <li>
+          <Link to="/lists">My lists</Link>
+        </li>
         <li>
           <Link to="/profile">My Profile</Link>
         </li>

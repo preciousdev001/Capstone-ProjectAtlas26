@@ -1,16 +1,19 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useState } from "react";
 import { useFetch } from "../hooks/useFetch";
 import { Loading, ErrorMessage } from "../components/Status";
 import ReviewForm from "../components/ReviewForm";
+import SaveToList from "../components/SaveToList";
 
 export default function PlaceDetail() {
   const { id } = useParams();
   // verify if logged in
   const { isAuthed, userId } = useAuth();
-
+  const navigate = useNavigate();
   const place = useFetch(`/locations/${id}`);
   const reviews = useFetch(`/locations/${id}/reviews`);
+  const [deleteError, setDeleteError] = useState("");
 
   if (place.loading) return <Loading />;
   if (place.error) return <ErrorMessage message={place.error} />;
@@ -19,6 +22,23 @@ export default function PlaceDetail() {
 
   // true if the viewer = owner
   const isOwner = Boolean(userId) && p.created_by === userId;
+
+  // delete a place
+  async function handleDelete() {
+    if (
+      !window.confirm(
+        "Delete this place? Its reviews and list entries are removed too. This cannot be undone.",
+      )
+    )
+      return;
+    setDeleteError("");
+    try {
+      await apiFetch(`/locations/${id}`, { method: "DELETE", auth: true });
+      navigate("/places");
+    } catch (err) {
+      setDeleteError(err.message);
+    }
+  }
 
   return (
     <main>
@@ -33,6 +53,20 @@ export default function PlaceDetail() {
       {p.loc_imgs && <img src={p.loc_imgs} alt={p.loc_name} width="300" />}
       {/* owner only */}
       {isOwner && <Link to={`/places/${p.loc_id}/edit`}>Edit place</Link>}
+      {isOwner && <button onClick={handleDelete}>Delete place</button>}
+      <ErrorMessage message={deleteError} />
+
+      {/* logged in => save to a list; guests => log in */}
+      {isAuthed ? (
+        <SaveToList locationId={p.loc_id} />
+      ) : (
+        <p>
+          <Link to="/login" state={{ from: { pathname: `/places/${id}` } }}>
+            Log in
+          </Link>{" "}
+          to save this place to a list.
+        </p>
+      )}
 
       <h2>Reviews</h2>
       {reviews.loading && <Loading />}

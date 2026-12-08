@@ -18,8 +18,9 @@ export default function Navbar() {
       {/* logged in = dash and logout, logged out = login and reg */}
       {isAuthed ? (
         <>
-          <Link to="/places/new">Add place</Link>
           <Link to="/dashboard">Dashboard</Link>
+          <Link to="/places/new">Add place</Link>
+          <Link to="/lists">My lists</Link>
           <button type="button" onClick={handleLogout}>
             <Link to="/profile">Profile</Link>
             Log Out
