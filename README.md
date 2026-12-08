@@ -2,6 +2,15 @@
 
 Search for places, review them, and save them to lists. React (Vite) frontend, Node/Express API, PostgreSQL database.
 
+## Live Demo
+
+- App: https://capstone-project-atlas26.vercel.app
+- API health check: https://capstone-projectatlas26-production.up.railway.app/health
+
+## Tech Stack
+
+React (Vite), Express and PostgreSQL. The brief mentions Next.js and MongoDB; I used this stack instead.
+
 ## Prerequisites
 
 - Node 20+ and npm
