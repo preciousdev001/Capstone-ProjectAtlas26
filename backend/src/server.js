@@ -47,4 +47,10 @@ async function startServer() {
   }
 }
 
-startServer();
+// export app - tests use w/o opening a port
+module.exports = app;
+
+// listen only when run directly (node/nodemon)
+if (require.main === module) {
+  startServer();
+}
