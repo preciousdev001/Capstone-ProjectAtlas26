@@ -1,15 +1,70 @@
-Planning Docs with LucidChart
-Flowchart
+# Project Atlas
 
-- frontend
-  https://lucid.app/lucidchart/9b639acb-6316-4c4d-9a62-c75672a3a710/edit?viewport_loc=-28%2C-379%2C4980%2C2476%2C0_0&invitationId=inv_402baa12-b7c8-4301-991c-0c8f9a4684e4
+Search for places, review them, and save them to lists. React (Vite) frontend, Node/Express API, PostgreSQL database.
 
-Entity Relationship Diagram aka ERD
+## Prerequisites
 
-- backend databases
-  https://lucid.app/lucidchart/08760986-08dd-439d-abc2-326ffb25a6b9/edit?view_items=JafOGaF5mNQB&page=0_0&invitationId=inv_649c2529-e4a8-443c-94f1-0b536d0ade49
+- Node 20+ and npm
+- PostgreSQL running locally (`pg_isready` should say "accepting connections")
 
-API Map
+## Setup
 
-- backend APIs
-  https://lucid.app/lucidchart/dc049907-1cb1-45fc-ab93-d60a8584c868/edit?viewport_loc=-884%2C-915%2C3348%2C2134%2C0_0&invitationId=inv_2c8d6da4-99bc-4298-9d66-ae5322ea6216
+```bash
+# 1. database
+createdb project_atlas
+psql project_atlas -f backend/src/db/schema.sql
+
+# 2. backend
+cd backend
+cp .env.example .env        # then edit DATABASE_URL and JWT_SECRET
+npm install
+
+# 3. frontend
+cd frontend
+cp .env.example .env
+npm install
+```
+
+## Run
+
+Open two terminals:
+
+```bash
+# terminal 1: API on http://localhost:5001
+cd backend && npx nodemon server.js
+
+# terminal 2: app on http://localhost:5173
+cd frontend && npm run dev
+```
+
+Check the API is up: `curl http://localhost:5001/health` returns `{"status":"ok"}`.
+
+## Test
+
+```bash
+createdb project_atlas_test
+psql project_atlas_test -f backend/src/db/schema.sql
+cd backend && npm test
+```
+
+Tests wipe the database named in `TEST_DATABASE_URL`, so keep it separate from your dev data.
+
+## API summary
+
+| Area      | Routes                                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Users     | `POST /users`, `POST /users/login`, `GET /users?q=`, `GET/PATCH/DELETE /users/:id`                                            |
+| Locations | `GET/POST /locations`, `GET/PATCH/DELETE /locations/:id`                                                                      |
+| Reviews   | `GET/POST /locations/:id/reviews`, `PATCH/DELETE /reviews/:id`                                                                |
+| Lists     | `GET/POST /lists`, `GET/PATCH/DELETE /lists/:id`, `POST /lists/:id/locations`, `PATCH/DELETE /lists/:id/locations/:listLocId` |
+
+Status codes: 401 bad or missing token, 403 not allowed, 404 not found, 409 conflict, 400 invalid input.
+
+## Known limitations (v0.1)
+
+- Images are pasted URLs, not uploads.
+- No location hours UI (the table exists).
+- List items cannot be reordered in the UI.
+- No UI to edit or delete your own review (the API supports it).
+- CORS is open to any origin; lock it down before deploying.
+- Login tokens are kept in `localStorage` and last 7 days.
